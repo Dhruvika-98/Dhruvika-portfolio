@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhruvika Rathod — Data Science & Computer Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F7F4;
+    --paper-soft:#EEF0EB;
+    --ink:#14181C;
+    --ink-soft:#5B6770;
+    --line:#D7DBD3;
+    --amber:#FF9F1C;
+    --teal:#1F8A8A;
+    --amber-dim: rgba(255,159,28,0.12);
+    --teal-dim: rgba(31,138,138,0.10);
+    --radius: 2px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  h1,h2,h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(246,247,244,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 0;
+  }
+  .logo{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:15px;
+    border:1.5px solid var(--ink);
+    padding:4px 9px;
+    border-radius:var(--radius);
+  }
+  .nav-links{
+    display:flex;
+    gap:28px;
+    list-style:none;
+    font-size:14px;
+    font-weight:500;
+  }
+  .nav-links a{
+    color:var(--ink-soft);
+    transition:color .15s ease;
+    position:relative;
+  }
+  .nav-links a:hover{color:var(--ink);}
+  .nav-cta{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    border:1.5px solid var(--ink);
+    padding:7px 14px;
+    border-radius:var(--radius);
+    transition:background .15s ease, color .15s ease;
+  }
+  .nav-cta:hover{background:var(--ink);color:var(--paper);}
+  .nav-toggle{display:none;}
+
+  @media (max-width:760px){
+    .nav-links{display:none;}
+  }
+
+  /* ---------- BOUNDING BOX SIGNATURE ---------- */
+  .bbox{
+    position:relative;
+    border:1.5px solid var(--ink);
+    border-radius:var(--radius);
+    background:var(--paper);
+  }
+  .bbox.accent{border-color:var(--amber);}
+  .corner{
+    position:absolute;
+    width:14px;
+    height:14px;
+    pointer-events:none;
+  }
+  .corner-tl{top:-1.5px;left:-1.5px;border-top:2px solid var(--amber);border-left:2px solid var(--amber);}
+  .corner-tr{top:-1.5px;right:-1.5px;border-top:2px solid var(--amber);border-right:2px solid var(--amber);}
+  .corner-bl{bottom:-1.5px;left:-1.5px;border-bottom:2px solid var(--amber);border-left:2px solid var(--amber);}
+  .corner-br{bottom:-1.5px;right:-1.5px;border-bottom:2px solid var(--amber);border-right:2px solid var(--amber);}
+  .bbox.teal .corner{border-color:var(--teal) !important;}
+
+  .tag{
+    position:absolute;
+    top:-11px;
+    left:14px;
+    background:var(--paper);
+    padding:0 6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.02em;
+    color:var(--ink-soft);
+  }
+  .tag-conf{
+    left:auto;
+    right:14px;
+    color:var(--amber);
+    font-weight:600;
+  }
+  .bbox.teal .tag-conf{color:var(--teal);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:96px 0 72px;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:28px;
+  }
+  .hero-box{
+    padding:48px 40px 40px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--teal);
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--teal);
+    display:inline-block;
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.35;}
+  }
+  .hero h1{
+    font-size:clamp(38px, 6vw, 64px);
+    line-height:1.04;
+    margin-bottom:14px;
+  }
+  .hero .role{
+    font-size:18px;
+    color:var(--ink-soft);
+    font-weight:500;
+    margin-bottom:22px;
+  }
+  .hero p.lede{
+    max-width:560px;
+    font-size:16.5px;
+    color:var(--ink-soft);
+    margin-bottom:32px;
+  }
+  .contact-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:13.5px;
+    font-family:'JetBrains Mono', monospace;
+    color:var(--ink);
+    background:var(--paper-soft);
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .pill:hover{border-color:var(--ink);transform:translateY(-1px);}
+  .pill svg{width:14px;height:14px;flex-shrink:0;}
+  .pill.muted{color:var(--ink-soft);border-style:dashed;}
+
+  /* scan line on hero box */
+  .hero-box::after{
+    content:'';
+    position:absolute;
+    left:0;right:0;
+    height:1.5px;
+    background:linear-gradient(90deg, transparent, var(--amber), transparent);
+    top:0;
+    animation:scan 2.6s ease-in-out 1;
+    opacity:0.9;
+  }
+  @keyframes scan{
+    0%{top:0; opacity:0;}
+    10%{opacity:1;}
+    90%{opacity:1;}
+    100%{top:100%; opacity:0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hero-box::after, .eyebrow::before{animation:none;}
+  }
+
+  /* ---------- SECTION COMMON ---------- */
+  section{padding:72px 0;}
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin-bottom:38px;
+  }
+  .section-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .section-head h2{
+    font-size:28px;
+  }
+  .section-head .rule{
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap:40px;
+    align-items:start;
+  }
+  .about-grid p{color:var(--ink-soft);font-size:16px;max-width:560px;}
+  .stat-stack{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .stat{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 14px;
+    background:var(--paper-soft);
+  }
+  .stat .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:22px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .stat .label{
+    font-size:12px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-top:4px;
+  }
+  @media (max-width:760px){
+    .about-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:24px;
+  }
+  .skill-box{
+    padding:26px 22px 20px;
+  }
+  .skill-box h3{
+    font-size:14px;
+    font-family:'JetBrains Mono', monospace;
+    color:var(--ink-soft);
+    font-weight:500;
+    margin-bottom:14px;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+  }
+  .chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .chip{
+    font-size:13.5px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:6px 10px;
+    background:var(--paper);
+  }
+  @media (max-width:760px){
+    .skills-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- EDUCATION ---------- */
+  .timeline{
+    position:relative;
+    padding-left:28px;
+    border-left:1.5px solid var(--line);
+  }
+  .tl-item{
+    position:relative;
+    padding-bottom:36px;
+  }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:'';
+    position:absolute;
+    left:-34px;
+    top:4px;
+    width:11px;height:11px;
+    border-radius:50%;
+    background:var(--paper);
+    border:2px solid var(--amber);
+  }
+  .tl-date{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:var(--teal);
+    margin-bottom:6px;
+    display:block;
+  }
+  .tl-item h3{font-size:18px;margin-bottom:4px;}
+  .tl-item .school{color:var(--ink-soft);font-size:14.5px;margin-bottom:8px;}
+  .tl-meta{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .tl-meta span{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    background:var(--amber-dim);
+    color:#9a5c00;
+    padding:3px 8px;
+    border-radius:var(--radius);
+  }
+
+  /* ---------- PROJECTS ---------- */
+  .projects-list{
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+  }
+  .project{
+    padding:30px 30px 26px;
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:14px;
+  }
+  .project-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .project h3{font-size:21px;}
+  .project-year{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .project ul{
+    list-style:none;
+    color:var(--ink-soft);
+    font-size:14.5px;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+  .project ul li{
+    padding-left:18px;
+    position:relative;
+  }
+  .project ul li::before{
+    content:'›';
+    position:absolute;
+    left:0;
+    color:var(--teal);
+    font-weight:700;
+  }
+  .stack-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:4px;
+  }
+  .stack-chip{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    border:1px solid var(--teal);
+    color:var(--teal);
+    padding:3px 8px;
+    border-radius:999px;
+  }
+
+  /* ---------- CERTIFICATIONS ---------- */
+  .cert-list{
+    display:grid;
+    grid-template-columns: repeat(2,1fr);
+    gap:16px;
+  }
+  .cert{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 20px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--paper-soft);
+    gap:12px;
+  }
+  .cert .name{font-weight:500;font-size:14.5px;}
+  .cert .issuer{color:var(--ink-soft);font-size:13px;margin-top:2px;}
+  .cert .year{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    flex-shrink:0;
+  }
+  @media (max-width:760px){
+    .cert-list{grid-template-columns:1fr;}
+  }
+
+  /* ---------- CONNECT / FOOTER ---------- */
+  .connect{
+    padding:30px 36px;
+    text-align:left;
+  }
+  .connect-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:24px;
+  }
+  .connect h2{font-size:26px;margin-bottom:6px;}
+  .connect p{color:var(--ink-soft);font-size:14.5px;}
+  .connect-buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13.5px;
+    padding:11px 18px;
+    border-radius:var(--radius);
+    border:1.5px solid var(--ink);
+    transition:background .15s ease, color .15s ease, opacity .15s ease;
+  }
+  .btn svg{width:15px;height:15px;}
+  .btn.primary{background:var(--ink);color:var(--paper);}
+  .btn.primary:hover{background:var(--teal);border-color:var(--teal);}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper);}
+  .btn.soon{
+    border-style:dashed;
+    color:var(--ink-soft);
+    cursor:default;
+  }
+  .btn.soon:hover{background:none;color:var(--ink-soft);}
+
+  footer{
+    padding:28px 0 50px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:12.5px;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  @media (max-width:600px){
+    .wrap{padding:0 20px;}
+    .hero-box{padding:36px 24px 30px;}
+    .connect{padding:26px 22px;}
+    .connect-inner{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <span class="logo">DR</span>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#certifications">Certifications</a></li>
+      </ul>
+      <a href="#connect" class="nav-cta">Connect →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="bbox hero-box">
+        <span class="tag">[ID_01 // SUBJECT]</span>
+        <span class="tag tag-conf">conf: 0.99</span>
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <div class="eyebrow mono">class: data_scientist · status: open_to_work</div>
+        <h1>Dhruvika Rathod</h1>
+        <div class="role">MSc Data Science · Machine Learning &amp; Computer Vision</div>
+        <p class="lede">I build and deploy ML and computer-vision systems end to end — data processing, model training, evaluation, and dashboards people actually use — with growing focus on Generative AI and LLM-based systems.</p>
+
+        <div class="contact-row">
+          <a class="pill" href="tel:+919313488806">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.6 10.8c1.7 3.4 4.6 6.3 8 8l2.7-2.7c.3-.3.8-.4 1.2-.3 1.3.4 2.7.6 4.1.6.7 0 1.2.5 1.2 1.2v3.6c0 .7-.5 1.2-1.2 1.2C11.7 22.4 1.6 12.3 1.6 1.4 1.6.7 2.1.2 2.8.2h3.6c.7 0 1.2.5 1.2 1.2 0 1.4.2 2.8.6 4.1.1.4 0 .9-.3 1.2L6.6 10.8z"/></svg>
+            +91 93134 88806
+          </a>
+          <a class="pill" href="mailto:dhruvikarathod98@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 6l10 7L22 6"/></svg>
+            dhruvikarathod98@gmail.com
+          </a>
+          <span class="pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            Rajkot, Gujarat
+          </span>
+          <a class="pill" href="https://www.linkedin.com/in/dhruvika-rathod-1436a2333/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+            LinkedIn
+          </a>
+          <a class="pill muted" href="#" title="GitHub link coming soon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C16.6 5 17.6 5.4 17.6 5.4c.7 1.6.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+            GitHub <span style="opacity:.6">(soon)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num mono">[02]</span>
+        <h2>About</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="about-grid reveal">
+        <p>MSc Data Science graduate, ranked first in cohort, with hands-on experience shipping ML and computer-vision systems — a clinical risk model, a counterfeit-currency detector, and a face-recognition attendance system. Comfortable across the full pipeline: cleaning and engineering data, training and evaluating models, and packaging results into dashboards that faculty, doctors, or administrators can actually open and trust. Currently deepening expertise in Generative AI — RAG pipelines, LangChain, and LLM-based systems.</p>
+        <div class="stat-stack">
+          <div class="stat">
+            <div class="num mono">9.52</div>
+            <div class="label">CGPA · MSc</div>
+          </div>
+          <div class="stat">
+            <div class="num mono">#1</div>
+            <div class="label">Class rank</div>
+          </div>
+          <div class="stat">
+            <div class="num mono">3</div>
+            <div class="label">ML/CV systems shipped</div>
+          </div>
+          <div class="stat">
+            <div class="num mono">4</div>
+            <div class="label">Certifications</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SKILLS ===================== -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num mono">[03]</span>
+        <h2>Skills</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="skills-grid reveal">
+        <div class="bbox skill-box">
+          <span class="tag">[GROUP // LANGUAGES]</span>
+          <h3>Languages</h3>
+          <div class="chip-row">
+            <span class="chip">Python</span>
+            <span class="chip">NumPy</span>
+            <span class="chip">Pandas</span>
+            <span class="chip">Matplotlib</span>
+            <span class="chip">Scikit-learn</span>
+            <span class="chip">SQL</span>
+          </div>
+        </div>
+        <div class="bbox skill-box teal">
+          <span class="tag">[GROUP // AI &amp; ML]</span>
+          <h3>AI / ML</h3>
+          <div class="chip-row">
+            <span class="chip">Supervised Learning</span>
+            <span class="chip">Deep Learning</span>
+            <span class="chip">Computer Vision</span>
+            <span class="chip">Generative AI</span>
+            <span class="chip">LLMs</span>
+            <span class="chip">RAG</span>
+            <span class="chip">LangChain</span>
+          </div>
+        </div>
+        <div class="bbox skill-box">
+          <span class="tag">[GROUP // FRAMEWORKS]</span>
+          <h3>Frameworks &amp; Libraries</h3>
+          <div class="chip-row">
+            <span class="chip">TensorFlow</span>
+            <span class="chip">Keras</span>
+            <span class="chip">PyTorch</span>
+            <span class="chip">Scikit-learn</span>
+            <span class="chip">FAISS</span>
+            <span class="chip">OpenCV</span>
+            <span class="chip">YOLOv8</span>
+            <span class="chip">Streamlit</span>
+          </div>
+        </div>
+        <div class="bbox skill-box teal">
+          <span class="tag">[GROUP // TOOLS &amp; CLOUD]</span>
+          <h3>Tools &amp; Cloud</h3>
+          <div class="chip-row">
+            <span class="chip">AWS</span>
+            <span class="chip">Azure OpenAI</span>
+            <span class="chip">MySQL</span>
+            <span class="chip">Excel</span>
+            <span class="chip">Git</span>
+            <span class="chip">VS Code</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EDUCATION ===================== -->
+  <section id="education">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num mono">[04]</span>
+        <h2>Education</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="timeline reveal">
+        <div class="tl-item">
+          <span class="tl-date mono">JUL 2024 — MAY 2026</span>
+          <h3>Master of Science, Data Science</h3>
+          <div class="school">Marwadi University, Rajkot (NAAC A+)</div>
+          <div class="tl-meta">
+            <span>CGPA 9.52 / 10</span>
+            <span>First Rank</span>
+          </div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-date mono">JUN 2021 — MAY 2024</span>
+          <h3>Bachelor of Science, Information Technology</h3>
+          <div class="school">Atmiya University, Rajkot</div>
+          <div class="tl-meta">
+            <span>CGPA 9.08 / 10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROJECTS ===================== -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num mono">[05]</span>
+        <h2>Projects</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="projects-list reveal">
+
+        <div class="bbox project">
+          <span class="tag">[PRJ_01 // HEALTHCARE ML]</span>
+          <span class="tag tag-conf">2024</span>
+          <div class="project-top">
+            <h3>Heart Failure Prediction</h3>
+          </div>
+          <ul>
+            <li>Built a heart-failure prediction system with Logistic Regression, SVM, Random Forest, and KNN, trained on 50,000+ patient records.</li>
+            <li>Applied feature engineering, stratified cross-validation, and hyperparameter tuning; benchmarked with accuracy, precision, recall, and ROC-AUC.</li>
+            <li>Visualised class distributions, feature correlations, and confusion matrices to surface clinically actionable insights.</li>
+          </ul>
+          <div class="stack-row">
+            <span class="stack-chip">Python</span>
+            <span class="stack-chip">Scikit-learn</span>
+            <span class="stack-chip">Pandas</span>
+            <span class="stack-chip">Matplotlib</span>
+          </div>
+        </div>
+
+        <div class="bbox project teal">
+          <span class="tag">[PRJ_02 // COMPUTER VISION]</span>
+          <span class="tag tag-conf">2025</span>
+          <div class="project-top">
+            <h3>Fake Currency Detection</h3>
+          </div>
+          <ul>
+            <li>Designed and trained a CNN binary classifier to detect counterfeit Indian currency notes (₹100–₹2000) using TensorFlow/Keras, achieving high test-set accuracy.</li>
+            <li>Preprocessed images with OpenCV and applied augmentation — rotation, brightness normalisation, horizontal flip — to improve generalisation on limited data.</li>
+            <li>Evaluated with precision, recall, F1-score, and confusion matrix; visualised CNN feature maps for interpretability.</li>
+          </ul>
+          <div class="stack-row">
+            <span class="stack-chip">TensorFlow</span>
+            <span class="stack-chip">Keras</span>
+            <span class="stack-chip">CNN</span>
+            <span class="stack-chip">OpenCV</span>
+          </div>
+        </div>
+
+        <div class="bbox project">
+          <span class="tag">[PRJ_03 // EMBEDDED + CV]</span>
+          <span class="tag tag-conf">2026</span>
+          <div class="project-top">
+            <h3>AI-Based Smart Attendance &amp; Campus Automation</h3>
+          </div>
+          <ul>
+            <li>Built a dual-factor attendance system combining RFID hardware (Arduino UNO) with YOLOv8 real-time face recognition; certified as a University Development Project at Marwadi University.</li>
+            <li>Developed live face detection, stored-embedding matching, and automated attendance logging into a structured CSV pipeline.</li>
+            <li>Designed a web dashboard for real-time monitoring, report generation, and administration for faculty and staff.</li>
+          </ul>
+          <div class="stack-row">
+            <span class="stack-chip">YOLOv8</span>
+            <span class="stack-chip">OpenCV</span>
+            <span class="stack-chip">RFID</span>
+            <span class="stack-chip">Arduino UNO</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CERTIFICATIONS ===================== -->
+  <section id="certifications">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num mono">[06]</span>
+        <h2>Certifications</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="cert-list reveal">
+        <div class="cert">
+          <div>
+            <div class="name">Introducing Generative AI with AWS</div>
+            <div class="issuer">Udacity</div>
+          </div>
+          <span class="year mono">2024</span>
+        </div>
+        <div class="cert">
+          <div>
+            <div class="name">Deep Learning for Developers</div>
+            <div class="issuer">Infosys</div>
+          </div>
+          <span class="year mono">2025</span>
+        </div>
+        <div class="cert">
+          <div>
+            <div class="name">Data Analytics Virtual Experience</div>
+            <div class="issuer">Deloitte (Forage)</div>
+          </div>
+          <span class="year mono">2025</span>
+        </div>
+        <div class="cert">
+          <div>
+            <div class="name">AI Potential Workshop</div>
+            <div class="issuer">Google</div>
+          </div>
+          <span class="year mono">2025</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONNECT ===================== -->
+  <section id="connect">
+    <div class="wrap">
+      <div class="bbox connect teal reveal">
+        <span class="tag">[07 // CONNECT]</span>
+        <span class="tag tag-conf">status: open</span>
+        <div class="connect-inner">
+          <div>
+            <h2>Let's build something.</h2>
+            <p>Open to roles in data science, machine learning, and applied AI.</p>
+          </div>
+          <div class="connect-buttons">
+            <a class="btn primary" href="mailto:dhruvikarathod98@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 6l10 7L22 6"/></svg>
+              Email me
+            </a>
+            <a class="btn ghost" href="https://www.linkedin.com/in/dhruvika-rathod-1436a2333/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+              LinkedIn
+            </a>
+            <a class="btn soon" href="#" title="Add your GitHub URL in the code to activate this link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C16.6 5 17.6 5.4 17.6 5.4c.7 1.6.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+              GitHub (link pending)
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Dhruvika Rathod · Rajkot, Gujarat</div>
+</footer>
+
+<script>
+  // Scroll-reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('in');
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
